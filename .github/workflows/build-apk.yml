@@ -1,0 +1,39 @@
+
+name: Build PDF SHOP APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'PDF_SHOP_Android_Project(1).zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android project
+        run: |
+          unzip -o 'PDF_SHOP_Android_Project(1).zip' -d project
+          cd project
+          find . -name settings.gradle -print
+
+      - name: Build APK
+        run: |
+          cd project
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDF-SHOP-APK
+          path: project/app/build/outputs/apk/debug/*.apk
